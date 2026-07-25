@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>NexusOne — Aurora Visual Identity Reference</title>
+<style>
+  :root {
+    --graphite-50: #f4f5f8;
+    --graphite-100: #e8e9f0;
+    --graphite-400: #8b8da3;
+    --graphite-600: #5a5c72;
+    --graphite-800: #26273a;
+    --graphite-900: #181926;
+    --graphite-950: #0d0e17;
+    --navy-700: #2b2459;
+    --navy-800: #201a43;
+    --navy-900: #16112e;
+    --navy-950: #0d0a1d;
+    --lime-400: #c3d05b;
+    --lime-500: #afc03e;
+    --teal: #14b8a6;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --violet: #8b5cf6;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "JetBrains Mono", "IBM Plex Mono", SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--graphite-950);
+    color: #eef0f6;
+    padding: 40px 32px 80px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .doc-header { margin-bottom: 48px; }
+  .kicker {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--lime-400); margin: 0 0 10px;
+  }
+  h1 {
+    font-size: 40px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; margin: 0 0 12px;
+    background: linear-gradient(135deg, #ffffff 20%, var(--lime-400) 90%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .doc-header p { color: var(--graphite-400); font-size: 15px; max-width: 640px; line-height: 1.6; margin: 0; }
+  section { margin-bottom: 56px; }
+  h2 {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--graphite-400); margin: 0 0 20px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* 1. Aurora atmosphere sample */
+  .atmosphere-sample {
+    position: relative; border-radius: 20px; overflow: hidden; height: 220px;
+    background-color: var(--navy-950);
+    background-image:
+      radial-gradient(650px circle at 8% -20%, rgba(195,208,91,0.22), transparent 55%),
+      radial-gradient(500px circle at 105% 10%, rgba(20,184,166,0.20), transparent 50%),
+      radial-gradient(500px circle at 45% 130%, rgba(139,92,246,0.16), transparent 50%);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: flex-end; padding: 24px;
+  }
+  .atmosphere-sample span { font-size: 13px; color: rgba(255,255,255,0.55); }
+
+  /* 2. Palette */
+  .palette-group { margin-bottom: 22px; }
+  .palette-label { font-size: 12px; color: var(--graphite-400); margin-bottom: 8px; }
+  .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .swatch { width: 88px; }
+  .swatch-fill { height: 56px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); }
+  .swatch-code { font-family: var(--font-mono); font-size: 10.5px; color: var(--graphite-400); margin-top: 6px; display: block; }
+  .swatch-name { font-size: 11px; color: #d7d9e4; margin-top: 2px; display: block; }
+
+  /* 3. Type scale */
+  .type-row { display: flex; align-items: baseline; gap: 24px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .type-tag { width: 90px; flex-shrink: 0; font-size: 11px; color: var(--graphite-400); font-family: var(--font-mono); }
+  .t-display { font-size: 40px; font-weight: 700; letter-spacing: -0.025em; }
+  .t-headline { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .t-title { font-size: 16px; font-weight: 600; letter-spacing: -0.006em; }
+  .t-body { font-size: 14px; font-weight: 400; color: #d7d9e4; }
+  .t-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--lime-400); }
+  .t-mono { font-size: 14px; font-family: var(--font-mono); color: var(--teal); letter-spacing: 0; }
+
+  /* 4. Elevation ladder */
+  .ladder { display: flex; flex-direction: column; gap: 10px; }
+  .rung {
+    display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08); font-size: 13px;
+  }
+  .rung .n { font-family: var(--font-mono); font-size: 11px; color: var(--graphite-400); width: 16px; }
+  .rung .name { font-weight: 600; width: 150px; flex-shrink: 0; }
+  .rung .desc { color: var(--graphite-400); font-size: 12.5px; }
+
+  /* 5. Card family gallery */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card { border-radius: 14px; padding: 18px; position: relative; overflow: hidden; }
+  .card .label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; display: block; }
+  .card .cardtitle { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .card .cardsub { font-size: 12px; opacity: 0.75; }
+
+  .card-executive {
+    background: linear-gradient(135deg, var(--navy-900), var(--navy-950));
+    border: 1px solid rgba(255,255,255,0.08); color: #fff;
+    box-shadow: 0 12px 32px -8px rgba(0,0,0,0.5);
+  }
+  .card-executive::before { content:""; position:absolute; inset:0 0 auto 0; height:1px; background:rgba(255,255,255,0.2); }
+  .card-executive .label { color: var(--lime-400); }
+
+  .card-analytics {
+    background: #1c1d2b; border: 1px solid rgba(255,255,255,0.08); color: #eef0f6;
+  }
+  .card-analytics::before { content:""; position:absolute; top:0; left:0; right:0; height:2px; background: var(--teal); }
+  .card-analytics .label { color: var(--teal); }
+
+  .card-workspace {
+    background: linear-gradient(180deg, #22233350, #181926); border: 1px solid rgba(255,255,255,0.06); color: #eef0f6;
+  }
+  .card-workspace .label { color: var(--graphite-400); }
+
+  .card-glass {
+    background: rgba(255,255,255,0.06); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.12); color: #fff;
+  }
+  .card-glass .label { color: #cfd2e6; }
+
+  .card-floating {
+    background: #1c1d2b; border: 1px solid rgba(255,255,255,0.1); color: #eef0f6;
+    box-shadow: 0 16px 28px -10px rgba(0,0,0,0.55);
+  }
+  .card-floating .label { color: #cfd2e6; }
+
+  .card-inspector {
+    background: rgba(255,255,255,0.05); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1);
+    border-left: 2px solid var(--teal); color: #fff;
+  }
+  .card-inspector .label { color: var(--teal); }
+
+  .card-timeline {
+    background: #1c1d2b; border: 1px solid rgba(255,255,255,0.06); color: #eef0f6; box-shadow: none;
+  }
+  .card-timeline .label { color: var(--graphite-400); }
+
+  .card-status {
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: #fde3b0;
+  }
+  .card-status .label { color: var(--amber); }
+
+  .card-action {
+    background: #1c1d2b; border: 2px solid var(--lime-400); color: #eef0f6;
+  }
+  .card-action .label { color: var(--lime-400); }
+
+  .card-ai {
+    background: linear-gradient(135deg, rgba(20,184,166,0.12), rgba(139,92,246,0.12));
+    border: 1px solid rgba(139,92,246,0.35); color: #fff;
+    box-shadow: 0 0 0 1px rgba(139,92,246,0.15), 0 8px 24px -8px rgba(139,92,246,0.35);
+  }
+  .card-ai .label { color: var(--violet); }
+
+  .card-summary {
+    background: #1c1d2b; border: 1px solid rgba(255,255,255,0.08); color: #eef0f6; padding: 12px 16px;
+  }
+  .card-summary .label { color: var(--graphite-400); }
+
+  /* 6. Screen mockups */
+  .screen {
+    border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 22px;
+  }
+  .screen-label { font-size: 12px; color: var(--graphite-400); margin: 10px 2px 8px; }
+
+  .dash-hero {
+    background-color: var(--navy-950);
+    background-image:
+      radial-gradient(500px circle at 10% -30%, rgba(195,208,91,0.25), transparent 55%),
+      radial-gradient(500px circle at 100% 0%, rgba(139,92,246,0.18), transparent 50%);
+    padding: 26px 28px 40px; color: #fff;
+  }
+  .dash-hero .eyebrow { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--lime-400); font-weight: 600; }
+  .dash-hero h3 { font-size: 26px; margin: 6px 0 0; font-weight: 700; letter-spacing: -0.02em; }
+  .dash-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; margin-top: -18px; padding: 0 28px 28px; background: #14151f; }
+  .dash-tile { border-radius: 14px; padding: 16px; }
+  .dash-tile.exec { background: linear-gradient(135deg, var(--navy-800), var(--navy-950)); border: 1px solid rgba(255,255,255,0.08); }
+  .dash-tile.exec .num { font-size: 34px; font-weight: 700; letter-spacing: -0.025em; color: #fff; margin-top: 6px; }
+  .dash-tile.exec .lbl { font-size: 11px; color: var(--lime-400); text-transform: uppercase; letter-spacing: 0.07em; font-weight:600; }
+  .dash-tile.an { background: #1c1d2b; border: 1px solid rgba(255,255,255,0.08); border-top: 2px solid var(--teal); }
+  .dash-tile.an .lbl { font-size: 11px; color: var(--graphite-400); }
+  .dash-tile.an .num { font-size: 20px; font-weight: 600; color: #eef0f6; margin-top: 4px; }
+
+  .tech-hero {
+    background: linear-gradient(160deg, #3a2a12, #181310); padding: 22px 28px; color: #fde3b0;
+  }
+  .tech-hero .eyebrow { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--amber); font-weight: 600; }
+  .tech-hero h3 { font-size: 22px; margin: 6px 0 0; color: #fff; font-weight: 700; letter-spacing: -0.02em; }
+  .tech-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 18px; background: #14151f; }
+  .tech-col-label { font-size: 11px; color: var(--graphite-400); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .tech-card { background: #1c1d2b; border: 1px solid rgba(255,255,255,0.08); border-left: 3px solid var(--amber); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .tech-card .id { font-family: var(--font-mono); font-size: 11.5px; color: var(--teal); }
+  .tech-card .desc { font-size: 12.5px; color: #d7d9e4; margin-top: 3px; }
+
+  footer { color: var(--graphite-400); font-size: 12px; margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="doc-header">
+    <p class="kicker">NexusOne Visual Identity — Reference Sheet</p>
+    <h1>Aurora</h1>
+    <p>A working reference built from the actual proposed tokens in the Visual Identity Guide — not stock imagery. Every swatch, type sample, and mockup below uses the real values under consideration.</p>
+  </div>
+
+  <section>
+    <h2>01 · Background &amp; atmosphere</h2>
+    <div class="atmosphere-sample"><span>Ambient layer — night-sky canvas, aurora ribbons at 15–22% opacity for visibility here (2–5% in the live app)</span></div>
+  </section>
+
+  <section>
+    <h2>02 · Color system</h2>
+    <div class="palette-group">
+      <div class="palette-label">Meridian Navy — structural identity</div>
+      <div class="swatch-row">
+        <div class="swatch"><div class="swatch-fill" style="background:#2b2459"></div><span class="swatch-name">navy-700</span><span class="swatch-code">#2b2459</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#201a43"></div><span class="swatch-name">navy-800</span><span class="swatch-code">#201a43</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#16112e"></div><span class="swatch-name">navy-900</span><span class="swatch-code">#16112e</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#0d0a1d"></div><span class="swatch-name">navy-950</span><span class="swatch-code">#0d0a1d</span></div>
+      </div>
+    </div>
+    <div class="palette-group">
+      <div class="palette-label">Signal Lime — energy accent (glow &amp; highlight only, never a fill)</div>
+      <div class="swatch-row">
+        <div class="swatch"><div class="swatch-fill" style="background:#c3d05b"></div><span class="swatch-name">lime-400</span><span class="swatch-code">#c3d05b</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#afc03e"></div><span class="swatch-name">lime-500</span><span class="swatch-code">#afc03e</span></div>
+      </div>
+    </div>
+    <div class="palette-group">
+      <div class="palette-label">Signal colors — control-room meaning, one job each</div>
+      <div class="swatch-row">
+        <div class="swatch"><div class="swatch-fill" style="background:#14b8a6"></div><span class="swatch-name">teal · active</span><span class="swatch-code">#14b8a6</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#10b981"></div><span class="swatch-name">emerald · healthy</span><span class="swatch-code">#10b981</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#f59e0b"></div><span class="swatch-name">amber · attention</span><span class="swatch-code">#f59e0b</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#ef4444"></div><span class="swatch-name">red · critical</span><span class="swatch-code">#ef4444</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#8b5cf6"></div><span class="swatch-name">violet · AI</span><span class="swatch-code">#8b5cf6</span></div>
+      </div>
+    </div>
+    <div class="palette-group">
+      <div class="palette-label">Graphite — brand-tinted neutral scale</div>
+      <div class="swatch-row">
+        <div class="swatch"><div class="swatch-fill" style="background:#f4f5f8"></div><span class="swatch-name">50</span><span class="swatch-code" style="color:#181926">#f4f5f8</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#8b8da3"></div><span class="swatch-name">400</span><span class="swatch-code">#8b8da3</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#26273a"></div><span class="swatch-name">800</span><span class="swatch-code">#26273a</span></div>
+        <div class="swatch"><div class="swatch-fill" style="background:#0d0e17"></div><span class="swatch-name">950</span><span class="swatch-code">#0d0e17</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>03 · Typography scale</h2>
+    <div class="type-row"><span class="type-tag">display</span><span class="t-display">$128,400</span></div>
+    <div class="type-row"><span class="type-tag">headline</span><span class="t-headline">Asset Intelligence</span></div>
+    <div class="type-row"><span class="type-tag">title</span><span class="t-title">Recent work orders</span></div>
+    <div class="type-row"><span class="type-tag">body</span><span class="t-body">142 assets registered this week, up 12% from last week.</span></div>
+    <div class="type-row"><span class="type-tag">eyebrow</span><span class="t-eyebrow">Operations</span></div>
+    <div class="type-row"><span class="type-tag">mono</span><span class="t-mono">LOT-2026-0447 · SN-88213X</span></div>
+  </section>
+
+  <section>
+    <h2>04 · Elevation ladder</h2>
+    <div class="ladder">
+      <div class="rung" style="background:var(--navy-950)"><span class="n">0</span><span class="name">Canvas</span><span class="desc">Aurora atmosphere, whole-app background</span></div>
+      <div class="rung" style="background:var(--navy-900)"><span class="n">1</span><span class="name">Workspace Shell</span><span class="desc">Sidebar + Topbar chrome</span></div>
+      <div class="rung" style="background:#1c1d2b"><span class="n">2</span><span class="name">Primary Surface</span><span class="desc">Executive / Analytics / Workspace cards</span></div>
+      <div class="rung" style="background:#22233a"><span class="n">3</span><span class="name">Secondary Surface</span><span class="desc">Nested panel inside a primary surface</span></div>
+      <div class="rung" style="background:#262842; box-shadow:0 10px 20px -8px rgba(0,0,0,0.5)"><span class="n">4</span><span class="name">Floating Surface</span><span class="desc">Kanban cards, hover-lift tiles</span></div>
+      <div class="rung" style="background:rgba(0,0,0,0.5)"><span class="n">5</span><span class="name">Overlay</span><span class="desc">Scrim behind a Sheet or Dialog</span></div>
+      <div class="rung" style="background:#2c2e4a; box-shadow:0 16px 28px -10px rgba(0,0,0,0.55)"><span class="n">6</span><span class="name">Dialog</span><span class="desc">Modal surface, strongest opaque shadow</span></div>
+      <div class="rung" style="background:rgba(255,255,255,0.08); backdrop-filter:blur(14px); border-left:2px solid var(--teal)"><span class="n">7</span><span class="name">Inspector</span><span class="desc">Docked glass panel, permanent not modal</span></div>
+      <div class="rung" style="background:rgba(255,255,255,0.1); backdrop-filter:blur(18px)"><span class="n">8</span><span class="name">Command Palette</span><span class="desc">Topmost, heaviest blur</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>05 · Card families</h2>
+    <div class="gallery">
+      <div class="card card-executive"><span class="label">Executive</span><div class="cardtitle">Total assets</div><div class="cardsub">1,204 · +8.2% this month</div></div>
+      <div class="card card-analytics"><span class="label">Analytics</span><div class="cardtitle">Turnaround time</div><div class="cardsub">Chart / metric surface</div></div>
+      <div class="card card-workspace"><span class="label">Workspace</span><div class="cardtitle">Section wrapper</div><div class="cardsub">Quiet wash, no accent</div></div>
+      <div class="card card-glass"><span class="label">Glass</span><div class="cardtitle">Floating surface</div><div class="cardsub">Translucent + blurred</div></div>
+      <div class="card card-floating"><span class="label">Floating</span><div class="cardtitle">Clickable tile</div><div class="cardsub">Hover-lift built in</div></div>
+      <div class="card card-inspector"><span class="label">Inspector</span><div class="cardtitle">Detail panel</div><div class="cardsub">Glass + teal rail</div></div>
+      <div class="card card-timeline"><span class="label">Timeline</span><div class="cardtitle">WO-4471 opened</div><div class="cardsub">Quietest family — reads as a log</div></div>
+      <div class="card card-status"><span class="label">Status</span><div class="cardtitle">Awaiting parts</div><div class="cardsub">Signal-colored pill family</div></div>
+      <div class="card card-action"><span class="label">Action</span><div class="cardtitle">3 certificates need signing</div><div class="cardsub">Single CTA surface</div></div>
+      <div class="card card-ai"><span class="label">AI</span><div class="cardtitle">Suggested reorder point</div><div class="cardsub">Violet glow — always disclosed</div></div>
+      <div class="card card-summary"><span class="label">Summary</span><div class="cardtitle">42 assets · 3 locations</div><div class="cardsub">Dense rollup</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>06 · Example screen mockups</h2>
+
+    <div class="screen-label">Dashboard — Executive Command Center</div>
+    <div class="screen">
+      <div class="dash-hero">
+        <div class="eyebrow">Overview</div>
+        <h3>Good afternoon, Nandeesh</h3>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-tile exec"><div class="lbl">Total assets</div><div class="num">1,204</div></div>
+        <div class="dash-tile an"><div class="lbl">Open work orders</div><div class="num">37</div></div>
+        <div class="dash-tile an"><div class="lbl">Awaiting parts</div><div class="num">9</div></div>
+      </div>
+    </div>
+
+    <div class="screen-label">Work Orders — Technician Workspace</div>
+    <div class="screen">
+      <div class="tech-hero">
+        <div class="eyebrow">Technician workspace</div>
+        <h3>Repair bench</h3>
+      </div>
+      <div class="tech-board">
+        <div>
+          <div class="tech-col-label">Open</div>
+          <div class="tech-card"><div class="id">WO-4471</div><div class="desc">ThinkPad X1 · Battery replacement</div></div>
+          <div class="tech-card"><div class="id">WO-4472</div><div class="desc">MacBook Air · Screen diagnosis</div></div>
+        </div>
+        <div>
+          <div class="tech-col-label">Awaiting parts</div>
+          <div class="tech-card"><div class="id">WO-4465</div><div class="desc">Dell Latitude · SSD on order</div></div>
+        </div>
+        <div>
+          <div class="tech-col-label">Completed</div>
+          <div class="tech-card"><div class="id">WO-4460</div><div class="desc">HP EliteBook · QC passed</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>NexusOne Aurora Visual Identity — reference sheet accompanying NexusOne_Visual_Identity_Guide.md. No application code was changed to produce this file.</footer>
+</div>
+</body>
+</html>

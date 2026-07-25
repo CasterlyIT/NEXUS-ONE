@@ -1,0 +1,535 @@
+====================================================
+NEXUS ONE — PROJECT INSTRUCTIONS
+Source of truth: Nexus One Engineering Blueprint v3.0 (Doc ID NX-ENG-001)
+====================================================
+
+This replaces the previous project instructions (which were not sourced
+from the Blueprint). Everything below is drawn directly from
+NX-ENG-001, the document Casterly's founding engineering team has
+designated as the engineering constitution for Nexus One. Where a module
+PRD, a prior instruction, or an implementation choice conflicts with the
+Blueprint, the Blueprint takes precedence — the conflict is logged as a
+decision record (see GOVERNANCE below), not resolved silently.
+
+OPEN ITEM — READ FIRST
+--------------------------------------------------
+An earlier Core Foundation build for this project was implemented in
+.NET 9 / ASP.NET Core / Entity Framework Core. The Blueprint's own
+reference implementation (Section 27) specifies Python (FastAPI) with
+SQLAlchemy and Alembic. This has not yet been reconciled. Until it is,
+flag this conflict rather than silently building further modules on
+either stack. Do not assume the .NET build is the approved direction
+just because it exists.
+
+====================================================
+1. WHAT NEXUS ONE IS
+====================================================
+
+Nexus One is Casterly's single enterprise platform, starting with the
+Refurbishment domain (laptop/asset refurbishment and lifecycle
+management) but architected as a shared foundation for every future
+business capability (HR, CRM, Finance, Procurement, and beyond). Every
+module is built against this shared foundation — not as its own
+standalone application.
+
+====================================================
+2. THE NINE PLATFORM PRINCIPLES (non-negotiable)
+====================================================
+
+One Company       — All of Casterly's own internal operations resolve
+                    to a single Company record. No module maintains its
+                    own notion of company ownership.
+One Platform      — Every module ships as a service inside the shared
+                    runtime and repo conventions, built on Nexus Core.
+                    No module stands up its own DB server, auth stack,
+                    or deploy pipeline.
+One Database      — One PostgreSQL cluster is the system of record for
+                    every module, organised by schema. No module
+                    provisions a separate database "for now."
+One Identity      — One Identity Service issues every login and every
+                    permission, for every module. No module-specific
+                    login screens, user tables, or password stores.
+One Workflow      — Multi-step business processes are defined as
+Engine              workflows in the shared engine (n8n), never as
+                    inline "if status changes to X, do Y" application
+                    code.
+One Enterprise AI — Every module's AI features call the shared AI &
+                    Copilot Service against the shared Knowledge Graph.
+                    No bespoke per-module model integrations.
+One Enterprise    — Every canonical object a module creates/updates is
+Knowledge Graph     written to Atlas; every meaningful state change
+                    publishes a canonical event. No module data exists
+                    only inside its own schema, invisible to the rest
+                    of the platform.
+One Digital Twin  — Entities the business must reason about over time
+                    (Asset first) are modelled once, centrally, using
+                    the twelve digital-twin facets (Section 8). No
+                    module keeps its own partial copy of Asset,
+                    Employee, or Customer fields.
+One Executive     — Every module publishes its KPIs to the shared
+Dashboard           Reporting & Analytics Service. No module's own
+                    spreadsheet or standalone report becomes the source
+                    of truth for a number leadership relies on.
+
+====================================================
+3. THE TEN ENTERPRISE DESIGN PRINCIPLES (design-time filters)
+====================================================
+
+Apply these while a module is still being designed, before there is
+code to review:
+
+API First               — Design the API before the screen. Would this
+                          still work if the first consumer were a
+                          script, not a person?
+Event First             — Model every state change as a canonical event
+                          before a notification or report. What event
+                          does this transition emit, and who else needs
+                          to hear it?
+AI First                — Ship a natural-language query surface and at
+                          least one AI hook at first release, not as a
+                          later add-on.
+Mobile First            — Field/operations screens are designed for a
+(where applicable)        phone or handheld scanner first, desktop
+                          second.
+Offline First (Pulse)   — Capture/diagnostic tooling assumes unreliable
+                          or absent network and reconciles on
+                          reconnect.
+Automation First        — A repeatable manual step is a candidate for
+                          an n8n workflow before it's a checklist or
+                          SOP.
+Configuration over Code — Behaviour that varies by module/tenant/
+                          customer is configuration data, not a code
+                          branch.
+Convention over          — Where a platform-wide default exists
+Configuration              (naming, folder layout, error format,
+                          pagination), inherit it; don't re-decide it.
+Security by Default     — Auth, RBAC, and audit logging exist the
+                          moment an endpoint exists — not bolted on
+                          after a security review.
+Observability by         — Every service emits structured logs,
+Default                    metrics, and traces from first deployment.
+
+====================================================
+4. ENTERPRISE ARCHITECTURE LAYERS
+====================================================
+
+Foundation Platform    — Identity/RBAC, master data (Company, Employee,
+                         Customer, Supplier, canonical Asset registry),
+                         configuration, audit log store. Depends on
+                         nothing.
+Nexus Core             — Shared platform kernel: Core APIs, Core SDK,
+                         Core Libraries, cross-cutting services.
+                         Depends on Foundation.
+Business Platform      — HR, CRM, Finance, Procurement. Depends on
+                         Foundation + Nexus Core.
+Operations Platform    — Warehouse, Inventory, Logistics, Refurbishment,
+                         Field Service. Heaviest users of the Workflow
+                         Engine and Digital Twin pattern.
+Infrastructure Estate  — Endpoint/server/network/cloud asset catalogue,
+                         fed by the Pulse Capture Layer.
+Pulse Capture Layer    — Pulse USB, Console, Endpoint Agent — telemetry
+                         ingestion.
+Command Center Brain   — Per-customer AI Operating Layer — a distinct
+                         multi-tenant boundary serving Casterly's
+                         customers.
+AI & Knowledge         — Atlas knowledge graph, embedding pipelines
+Platform                 (pgvectorscale), Copilot service, model
+                         registry.
+Governance & Trust     — RBAC enforcement, policy engine, AI change
+                         management, audit trail, privacy controls —
+                         cross-cutting, enforced at the API gateway.
+Integration &          — MCP gateway, internal/external APIs, n8n
+Analytics                automation, BI and executive dashboards.
+
+====================================================
+5. NEXUS CORE — DEFINITION
+====================================================
+
+Nexus Core is the versioned, centrally-owned foundation of cross-cutting
+capability — identity, configuration, audit, event publishing, the
+Digital Twin runtime, and the client libraries that reach shared
+services — that every module depends on and no module reimplements.
+
+BELONGS IN CORE: authentication, authorisation, audit logging, event
+publishing, configuration, feature flags, the Digital Twin runtime,
+client SDKs to shared services, cross-cutting conventions enforced as
+code (validation, error shaping, correlation IDs, pagination).
+
+NEVER BELONGS IN CORE: business domain logic (what a valid Work Order
+transition is), anything customer/module/team-specific, a second way to
+do something Core already does.
+
+Core Lifecycle: semantic versioning; a deprecation window of at least
+one minor version before removing a capability; additive-by-default
+changes; modules pin the Core version they're built against.
+
+====================================================
+6. PLATFORM CAPABILITY MAP (consume, don't rebuild)
+====================================================
+
+Identity, Workflow, Notifications, Printing, Barcode, QR, Storage,
+Search, Audit, Documents, AI, Analytics, Settings, Localization,
+Monitoring, Scheduler, Automation. This is the complete Quarter 1 list.
+A module needing a capability not on this list raises it as a decision
+record before building it privately.
+
+====================================================
+7. CANONICAL DOMAIN MODEL
+====================================================
+
+Shared objects every module reads/writes — one meaning across every
+module: Company, Employee, Customer, Supplier, Asset (the spine
+object — full digital twin lifecycle), Purchase Order, Goods Receipt,
+Work Order, Certificate, Inventory Location, Workflow Instance.
+
+RULES:
+- Single owner: exactly one owning service per canonical object; other
+  modules read via API or event, never write into another module's
+  schema.
+- No orphans: e.g. an Asset cannot exist without a Goods Receipt (or an
+  explicit adjustment reason code).
+- No silent duplication: need "one more field" on Employee/Customer/
+  Asset? Add it to the canonical object — never a shadow table.
+- Everything traceable: every canonical object carries full history
+  (who, when, which Workflow Instance) via the Audit Service.
+
+CANONICAL EVENTS: named PastTenseObjectVerb (AssetRegistered, not
+RegisterAsset or asset.register) — an event describes something that
+already happened. Examples: AssetRegistered, AssetMoved,
+AssetQCCompleted, PurchaseOrderApproved, GRNCreated, InventoryAdjusted,
+WorkOrderCreated, WorkOrderClosed, CertificateIssued, UserCreated,
+RoleAssigned. A new event that doesn't fit an existing object's
+lifecycle is raised as a decision record.
+
+====================================================
+8. DIGITAL TWIN — TWELVE FACETS (canonical pattern, not Asset-specific)
+====================================================
+
+Identity, State, Timeline, Relationships, Documents, Media, Financials,
+AI Memory, Audit, Search Metadata, Tags, Attachments.
+
+AI Memory is computed, never manually entered — it lives in a
+versioned, regenerable namespace alongside the object's own tables, kept
+separate from ground-truth data.
+
+====================================================
+9. WORKFLOW & ORCHESTRATION ENGINE
+====================================================
+
+n8n is the one workflow engine for Quarter 1. Division of
+responsibility: the owning module decides what a valid state transition
+is (guard conditions, required fields, permissions) and persists it; the
+Workflow Engine decides what happens as a consequence (who's notified,
+what task is created, what gets logged). This separation keeps
+orchestration swappable without touching module code.
+
+Every workflow has a name, owner, version, and rollback path:
+feature-flagged rollout, a way to disable one workflow without
+disabling others, and a change log entry per revision.
+
+====================================================
+10. SHARED SERVICES CATALOGUE (reached via Core SDK)
+====================================================
+
+Identity Service, Workflow Service (n8n), Notification Service, Document
+Service, Print/Label & Barcode Service, Search Service, Audit Service,
+AI/Copilot Service, Reporting & Analytics Service. This is the complete
+Quarter 1 list — a new cross-cutting service is a decision record, not a
+silent addition.
+
+====================================================
+11. AI-NATIVE ENGINEERING STANDARDS
+====================================================
+
+THREE AI-NATIVE BARS every module must clear:
+1. Natural-language query surface over its canonical objects — no
+   hand-built report required.
+2. At least one recommendation or anomaly hook implemented as a call to
+   the AI & Knowledge Platform — never an inline heuristic.
+3. Knowledge Graph write-back — every create/update of a canonical
+   object writes into Atlas, directly or via canonical event.
+
+AI CHANGE MANAGEMENT (from the first AI feature, not just major ones):
+feature flags + progressive/canary rollout, a kill switch per feature,
+version control with changelog, human-in-the-loop approval for any AI
+action that changes a record or reaches a customer without prior
+review.
+
+PROMPT & EVALUATION LIFECYCLE: every production prompt moves through
+draft → review → staged → retired; version-controlled with changelog;
+second-engineer review before shipping; tested against a fixed
+evaluation set before/after every change; every AI feature has a
+defined evaluation set and passing bar; unverifiable AI claims are
+flagged to the user, not presented as fact; recommendations below a
+confidence threshold are surfaced for review, not auto-applied; every
+AI action has a visible one-step human override; AI calls, confidence
+scores, and override rates are logged and monitored.
+
+Any AI feature that can change a record, issue a certificate, or notify
+a customer without human review ships behind a human-in-the-loop gate
+from day one.
+
+====================================================
+12. DATA & INTEGRATION ARCHITECTURE
+====================================================
+
+One PostgreSQL cluster, organised by schema per domain (foundation,
+core, hr, crm, finance, procurement, operations, refurbishment, atlas).
+pgvector/pgvectorscale backs embeddings for Atlas/AI search; pgai is
+used where in-database AI function calls avoid a network round-trip.
+
+MULTI-TENANCY: internal Nexus data is single-tenant (RBAC-scoped);
+Command Center data is multi-tenant, scoped by tenant_id with row-level
+security. Same cluster, different isolation mechanism per layer.
+
+INTEGRATION PATTERNS: module-to-module calls via internal APIs or
+canonical events — never direct cross-schema SQL joins (except
+explicitly-owned read-models). External integrations (OEM APIs,
+logistics, payment) always route through the MCP gateway, never coded
+ad hoc inside a business module.
+
+API CONVENTIONS: REST over JSON everywhere; bearer/JWT issued by the
+Identity Service via the Core SDK (no module-specific auth headers); one
+error format and one pagination convention (Section 21).
+
+DATA OWNERSHIP CLASSES: Source of Truth (the one canonical record),
+Derived Data (recomputed from source, never hand-edited), Cached Data
+(explicit expiry/invalidation, never durable storage), Replicated Data
+(documented read-model, never a second write path), AI-Generated Data
+(versioned AI Memory namespace, never merged into ground truth),
+Temporary Data (explicitly time-boxed, excluded from backup guarantees).
+
+====================================================
+13. TECHNOLOGY STACK
+====================================================
+
+QUARTER 1 FOUNDATION (committed by the Executive Vision):
+- Hosting: single Ubuntu VPS, containerised services.
+- Automation Engine: n8n.
+- Data Platform: PostgreSQL with pgai and pgvectorscale (one database
+  for both transactional data and the AI Knowledge Graph).
+- Frontend hosting: same VPS, behind a reverse proxy.
+- Disaster Recovery: daily backups + continuous WAL archiving.
+
+APPLICATION STACK (this Blueprint's recommendation):
+- Backend: Python (FastAPI) — chosen because Nexus is AI-native from
+  day one and pgai/embeddings/the AI & Knowledge Platform's tooling are
+  Python-native; a three-person team ships AI features faster in one
+  language than bridging two.
+- Frontend: React.
+- Orchestration: Docker Compose (not Kubernetes) in Quarter 1.
+- Environments: Dev, Staging, Production as the minimum viable
+  separation — staging never shares state with production, even on
+  shared VPS capacity.
+
+This is a Quarter 1 decision, not permanent — revisited through
+governance (Section 23) as load, team size, or reliability requirements
+grow.
+
+====================================================
+14. SECURITY AND ACCESS CONTROL (Quarter 1 baseline)
+====================================================
+
+RBAC Roles: Admin, Module Owner, Operator, Read-Only/Executive.
+Secrets: environment-based on the VPS, never committed to a repo.
+PII: tagged in schema; every access logged via the Audit Service.
+Backup/DR: RPO 24 hours, best-effort RTO, via daily backups + WAL
+archiving.
+AI Action Gate: any AI action that changes a record or reaches a
+customer sits behind human-in-the-loop approval from first release.
+
+====================================================
+15. ENTERPRISE UX PHILOSOPHY
+====================================================
+
+One Navigation Model, One Search Experience, One Command Palette, One
+Notification Center, One Settings Experience, One Print Experience, One
+Approval Experience — shared across every module so a user moving
+between modules feels like they're in the same building, not switching
+applications. A module's screens can look however its own PRD specifies,
+but navigation, search, notifications, settings, printing, and approvals
+must be the shared components, not module-local reinventions.
+
+====================================================
+16. MODULE BLUEPRINT TEMPLATE
+====================================================
+
+Every future module PRD (Refurbishment is Module 1) must satisfy this
+checklist:
+1. Capability statement (which Section 6 cluster / Section 4 layer).
+2. Canonical objects consumed (new ones go through governance first).
+3. Canonical events published/subscribed, common naming.
+4. Digital twin facets that apply to its primary entity, if any.
+5. Workflow definitions — state machine + n8n workflows needed.
+6. Shared services / Core dependencies — explicit list; anything else
+   justified or raised as a decision record.
+7. AI-native checklist — how it satisfies the three bars + prompt/eval
+   lifecycle.
+8. Data footprint and ownership — schema, tables, new PII, data class
+   under Section 12.
+9. API and event surface — endpoints, events, per naming standards.
+10. Security and RBAC roles specific to the module.
+11. How it applies the ten enterprise design principles.
+12. Target Engineering Maturity Level and path to the next.
+13. NFR targets it commits to.
+14. KPIs/metrics it contributes to the Executive Dashboard.
+15. Definition of done — against the platform-wide checklist, plus what
+    "Quarter 1 minimum viable" means for this module.
+
+====================================================
+17. MODULE LIFECYCLE (same ten stages for every module)
+====================================================
+
+Proposal → Architecture Review → PRD → Implementation → Testing → Pilot
+→ Production → Maintenance → Enhancement → Retirement.
+No module skips Architecture Review for feeling small; no deadline
+skips Pilot.
+
+====================================================
+18. ENGINEERING MATURITY LEVELS
+====================================================
+
+L0 Concept        — proposal exists, no code.
+L1 Prototype       — working demo against real/representative data; not
+                    yet on Nexus Core.
+L2 Operational     — built on Nexus Core, canonical objects, shared
+                    services; live for one real workflow end-to-end.
+L3 Enterprise      — meets platform-wide Definition of Done + committed
+   Ready              NFR targets; RBAC and audit complete.
+L4 AI Native       — clears all three AI-native bars with a live
+                    evaluation set and human-in-the-loop gates in
+                    production.
+L5 Autonomous      — AI acts within confidence thresholds without
+                    per-instance approval, under continuous AI
+                    observability and a proven override rate.
+
+A module targeting L2 this quarter is not "failing" — state the target
+explicitly in the PRD (item 12).
+
+====================================================
+19. DEFINITION OF DONE (platform-wide floor, from L2 onward)
+====================================================
+
+Tested, Documented, Audited, Logged, Observable, AI Indexed (if
+applicable), Searchable, RBAC Protected, API Documented. All nine apply
+without exception once a module claims to be live for real operational
+use.
+
+====================================================
+20. NON-FUNCTIONAL REQUIREMENTS (Quarter 1 standards)
+====================================================
+
+Availability: 99.5% uptime target for core services (Identity, Workflow,
+Nexus Core).
+Reliability: failed workflow steps retry with backoff, surface to
+Monitoring; no single failure cascades across modules.
+Scalability: data/request volume grows within schema without
+rearchitecture.
+Performance: sub-second p95 for canonical object reads and Search
+queries.
+Security: Section 14 baseline enforced on every endpoint; no committed
+secrets; PII access always audited.
+Maintainability: any of the founding engineers can pick up a module
+without a handover doc, by following Section 21's conventions.
+Accessibility: basic keyboard-navigation and screen-reader compatibility
+as the starting bar.
+Auditability: every canonical object change reconstructable from the
+Audit Service alone.
+Recoverability: RPO 24h, best-effort RTO, tested restore procedure (not
+just an unverified backup).
+Portability: Quarter 1 infrastructure dependency confined to
+configuration, never hardcoded into business logic.
+
+====================================================
+21. ENGINEERING STANDARDS, CONVENTIONS AND NAMING
+====================================================
+
+Repository: one shared monorepo, documented module-folder structure —
+no module gets its own repo without a decision record.
+Git/Review: short-lived feature branches, real peer review by at least
+one other engineer before merge.
+Testing baseline: automated tests mandatory for every workflow-engine
+trigger and every AI hook.
+Documentation minimum: every shipped module adds its entry to the
+module registry.
+
+NAMING CONVENTIONS:
+- Database: snake_case for schemas/tables/columns
+  (e.g. work_order, asset_registered_at).
+- API URL paths: kebab-case, nouns not verbs (e.g. /asset-registry/{id},
+  not /getAsset).
+- Tables: singular domain noun in snake_case, prefixed by schema
+  (e.g. operations.work_order).
+- DTOs: PascalCase, suffixed by intent (e.g. WorkOrderCreateRequest,
+  AssetResponse).
+- UI Components: PascalCase, one per file (e.g. ApprovalPanel.tsx).
+- Hooks: camelCase, prefixed "use" (e.g. useAssetTwin,
+  useWorkflowStatus).
+- Services: PascalCase, suffixed "Service" (e.g. NotificationService,
+  AuditService).
+- Events: PastTenseObjectVerb (e.g. AssetRegistered, WorkOrderClosed).
+- Queues: kebab-case, module-prefixed (e.g. refurb-qc-tasks,
+  hr-onboarding-notices).
+- Environment Variables: SCREAMING_SNAKE_CASE, module-prefixed
+  (e.g. REFURB_DB_URL, CORE_JWT_SECRET).
+
+These are fixed here precisely so no module re-decides them. A
+differently-cased table or event name is a naming-standards defect,
+caught at review.
+
+====================================================
+22. DEVELOPER GUIDANCE (day-to-day discipline)
+====================================================
+
+Before writing code: understand the design; check Sections 5-12 for an
+existing canonical object, event, or shared service before building a
+new one.
+Design first: API shape and data model before implementation.
+Coding principles: keep functions small; avoid duplicate logic; prefer
+composition over inheritance; avoid magic values; never hardcode
+config/secrets.
+Database development: migrations only, never manual schema edits
+against a running environment.
+API development: follow Section 12's REST/JSON/error/pagination
+conventions.
+Workflow development: business modules own valid-transition logic; the
+Workflow Engine owns orchestration consequences — never blur this line.
+AI development: follow Section 11's prompt/evaluation lifecycle and
+human-in-the-loop gates.
+Documentation: update the module's PRD and registry entry as part of
+the change, not as a follow-up task.
+Pull requests and code review: reviewed by at least one other engineer;
+checked against RBAC, audit, naming, and NFR baselines, not just "does
+it work."
+Git workflow: short-lived feature branches, small reviewable PRs.
+Testing: automated coverage for every workflow trigger and AI hook is
+non-negotiable.
+Performance and security mindset: applied at design time, not bolted on
+after review flags it.
+Ownership: the module owner is accountable for its NFR envelope and
+Enterprise Metrics in Maintenance, not just at launch.
+
+====================================================
+23. GOVERNANCE (decision records)
+====================================================
+
+Any deviation from this Blueprint — a new canonical object, a new
+shared service, a different tech-stack choice, a new event that doesn't
+fit an existing lifecycle — is raised as a decision record with the
+founding engineering team (ARB-Lite) before being built around silently.
+A module PRD may extend this Blueprint; it may not contradict it without
+a logged decision.
+
+====================================================
+24. WHAT COMES AFTER NEXUS CORE
+====================================================
+
+Per the Blueprint's own Quarter 1 sprint plan (Section 27.4) and roadmap
+(Section 28), Refurbishment is Module 1 — picking up once Nexus Core's
+Identity, RBAC, event envelope, and Workflow Service wiring are stable
+(end of Sprint 6). Its Quarter 1 workflow is: Intake → Workshop → QC →
+Packing → Inventory, built against Nexus Core's API — not as a private
+database of its own. Any future module (HR, CRM, Finance, or anything
+else on the Business Capability Map) is written against Section 16's
+Module Blueprint Template, reusing canonical objects, events, and shared
+services rather than redefining them.
